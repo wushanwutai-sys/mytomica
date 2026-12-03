@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOMICA 收藏庫 · Die-Cast Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="tomica-stripe" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="40" height="40" rx="10" fill="#E60012"/>
+            <rect x="2" y="24" width="40" height="18" fill="#FFFFFF" fill-opacity="0.14"/>
+            <path d="M10 24.5L13.5 17.5C14.2 16.1 15.6 15.2 17.2 15.2H26.8C28.4 15.2 29.8 16.1 30.5 17.5L34 24.5H10Z" fill="#FFFFFF"/>
+            <rect x="8" y="23.5" width="28" height="6.5" rx="2.5" fill="#FFFFFF"/>
+            <circle cx="14.5" cy="30.5" r="3.6" fill="#14161A" stroke="#FFFFFF" stroke-width="1.6"/>
+            <circle cx="29.5" cy="30.5" r="3.6" fill="#14161A" stroke="#FFFFFF" stroke-width="1.6"/>
+            <rect x="15.5" y="17.8" width="13" height="4.2" rx="1.2" fill="#E60012"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>TOMICA 收藏庫</h1>
+            <button id="dbStatusBadge" class="db-status-pill db-status-local" type="button" title="點擊查看 Supabase 連線狀態與設定">
+              <span class="db-dot"></span>
+              <span id="dbStatusText">載入中...</span>
+            </button>
+          </div>
+          <p class="brand-sub">Supabase 雲端資料庫 · Storage 相片庫 · 搜尋 · 系列分類 · 防重複檢查 · 車盒識別</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnOpenScanner" class="btn btn-primary" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span>上傳車盒識別</span>
+        </button>
+
+        <button id="btnOpenDupAudit" class="btn btn-outline" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="8" width="12" height="12" rx="2"/>
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          <span>防重複檢查</span>
+          <span id="dupHeaderBadge" class="badge-pill badge-danger hidden">0</span>
+        </button>
+
+        <button id="btnOpenManualAdd" class="btn btn-secondary" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>手動新增</span>
+        </button>
+
+        <button id="btnOpenSettings" class="btn btn-ghost" type="button" title="設定、AI API Key 與 CSV/JSON 匯入匯出" aria-label="設定與匯入匯出">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="stats-strip" aria-label="收藏統計">
+      <div class="stat-card">
+        <span class="stat-label">總收藏數量</span>
+        <div class="stat-value-row">
+          <strong id="statTotal" class="stat-value">0</strong>
+          <span class="stat-unit">架</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">系列大類 / 細分系列</span>
+        <div class="stat-value-row">
+          <strong id="statGroups" class="stat-value">0</strong>
+          <span class="stat-unit">/ <span id="statSubSeries">0</span> 款</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">已上傳車盒相片</span>
+        <div class="stat-value-row">
+          <strong id="statPhotos" class="stat-value">0</strong>
+          <span class="stat-unit">張</span>
+        </div>
+      </div>
+      <button id="statDupCard" class="stat-card stat-card-interactive" type="button">
+        <span class="stat-label">完全重複車仔</span>
+        <div class="stat-value-row">
+          <strong id="statDuplicates" class="stat-value">0</strong>
+          <span class="stat-unit">組 · 按此檢查 →</span>
+        </div>
+      </button>
+    </section>
+
+    <section class="controls-panel" aria-label="搜尋與篩選">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="搜尋車仔名稱、日文名、編號（例如：GT-R、No.44、AEON、香港小巴、Disney）..." autocomplete="off" />
+          <button id="btnClearSearch" class="clear-search hidden" type="button" aria-label="清除搜尋">✕</button>
+        </div>
+
+        <div class="filter-controls">
+          <select id="filterSubSeries" class="select-control" aria-label="篩選細分系列">
+            <option value="">全部細分系列</option>
+          </select>
+
+          <select id="filterYear" class="select-control" aria-label="篩選發行年份">
+            <option value="">全部年份</option>
+          </select>
+
+          <select id="filterPhoto" class="select-control" aria-label="篩選相片狀態">
+            <option value="all">全部相片狀態</option>
+            <option value="with">已有相片</option>
+            <option value="without">未有相片</option>
+            <option value="duplicates">只看重複車仔</option>
+          </select>
+
+          <select id="sortSelect" class="select-control" aria-label="排序方式">
+            <option value="id-asc">預設排序 (ID 小→大)</option>
+            <option value="id-desc">最新加入 (ID 大→小)</option>
+            <option value="year-desc">發行年份 (新→舊)</option>
+            <option value="year-asc">發行年份 (舊→新)</option>
+            <option value="number-asc">編號排序 (No.1→150)</option>
+            <option value="name-asc">名稱排序 (A→Z)</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="檢視模式">
+            <button id="btnViewGrid" class="view-btn active" type="button" title="卡片格狀檢視" aria-label="卡片檢視">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button id="btnViewList" class="view-btn" type="button" title="清單表格檢視" aria-label="清單檢視">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="seriesGroupBar" class="series-pills" role="tablist" aria-label="按系列分類"></div>
+
+      <div class="results-meta">
+        <span id="resultsCountText">載入中...</span>
+        <button id="btnResetFilters" class="link-btn hidden" type="button">重設所有篩選條件</button>
+      </div>
+    </section>
+
+    <section id="collectionContainer" class="collection-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">🚗</div>
+      <h3>搵唔到符合條件嘅車仔</h3>
+      <p>試吓更改搜尋關鍵字、清除篩選條件，或者直接上傳車盒相片加入新收藏！</p>
+      <div class="empty-actions">
+        <button id="btnEmptyReset" class="btn btn-outline" type="button">顯示全部車仔</button>
+        <button id="btnEmptyScan" class="btn btn-primary" type="button">上傳車盒加入新車</button>
+      </div>
+    </div>
+  </main>
+
+  <input id="quickCardPhotoInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- MODAL 1: UPLOAD BOX PHOTO / SMART RECOGNITION & ADD CAR -->
+  <div id="modalAddCar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="addModalTitle">上傳車盒相片自動識別 & 加入收藏庫</h2>
+          <p class="modal-subtitle">影張相或拖拉車盒相片，自動讀取編號、車款、系列並即時檢查有冇重複</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modalAddCar" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body scanner-layout">
+        <div class="scanner-col">
+          <div class="engine-bar">
+            <span class="engine-label">識別引擎：</span>
+            <div class="engine-tabs">
+              <span id="engineBadge" class="engine-chip">免 API 本地 OCR + 車盒分析</span>
+              <button id="engineConfigBtn" type="button" class="link-btn-sm">設定 Gemini / OpenAI API 提升準確度 →</button>
+            </div>
+          </div>
+
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <input id="boxPhotoInput" type="file" accept="image/*" class="hidden" />
+            <input id="boxCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <div id="dropZonePlaceholder" class="drop-placeholder">
+              <div class="drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </div>
+              <p class="drop-title">點擊上傳或拖拉 TOMICA 車盒相片到此</p>
+              <p class="drop-hint">支援 JPG、PNG、WebP · 建議正面清晰拍攝車盒編號與車名</p>
+              <div class="drop-btn-row">
+                <button id="btnPickFile" type="button" class="btn btn-primary btn-sm">選擇相片</button>
+                <button id="btnTakePhoto" type="button" class="btn btn-outline btn-sm">即時拍照</button>
+              </div>
+            </div>
+
+            <div id="photoPreviewWrap" class="photo-preview-wrap hidden">
+              <img id="boxPreviewImg" alt="車盒預覽" />
+              <div class="preview-toolbar">
+                <button id="btnReRecognize" type="button" class="btn btn-secondary btn-xs">重新識別</button>
+                <button id="btnChangePhoto" type="button" class="btn btn-outline btn-xs">更換相片</button>
+                <button id="btnRemovePreview" type="button" class="btn btn-ghost btn-xs">移除相片</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="recogStatusBox" class="recog-status hidden">
+            <div class="recog-status-top">
+              <span id="recogStatusTitle" class="recog-status-title">正在分析車盒影像...</span>
+              <span id="recogConfidence" class="badge-pill hidden"></span>
+            </div>
+            <div id="recogProgressTrack" class="progress-track hidden">
+              <div id="recogProgressBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <p id="recogStatusDetail" class="recog-status-detail"></p>
+            <details id="recogRawDetails" class="recog-raw hidden">
+              <summary>查看原始識別文字與色調分析</summary>
+              <pre id="recogRawText"></pre>
+            </details>
+          </div>
+
+          <div class="demo-strip">
+            <span class="demo-label">未有車盒相片喺手？試玩示範車盒識別：</span>
+            <div class="demo-btns">
+              <button id="btnDemoNewCar" type="button" class="btn btn-outline btn-xs">試玩新車盒 (No.100 Revuelto)</button>
+              <button id="btnDemoDupCar" type="button" class="btn btn-outline btn-xs">試玩重複車盒 (No.57 McLaren)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-col">
+          <div id="liveDupBanner" class="dup-guard dup-guard-idle">
+            <div class="dup-guard-header">
+              <span id="liveDupIcon" class="dup-guard-icon">🛡️</span>
+              <div>
+                <strong id="liveDupTitle">即時防重複檢查就緒</strong>
+                <p id="liveDupDesc">上傳車盒相片或輸入車名／編號後，系統會即時同現有收藏庫比對。</p>
+              </div>
+            </div>
+            <div id="liveDupMatches" class="dup-match-list hidden"></div>
+          </div>
+
+          <form id="addCarForm" class="car-form" novalidate>
+            <div class="form-group">
+              <label for="inputCarName">車仔名稱 <span class="req">*</span></label>
+              <input id="inputCarName" type="text" required placeholder="例如：LAMBORGHINI REVUELTO (ランボルギーニ レヴエルト)" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="inputCarNumber">編號 (No.)</label>
+                <input id="inputCarNumber" type="text" placeholder="例如：No.100 / AEON No.64 / SP" />
+              </div>
+              <div class="form-group">
+                <label for="inputCarYear">發行年份</label>
+                <input id="inputCarYear" type="number" min="1970" max="2035" placeholder="例如：2024" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="inputCarGroup">系列大類</label>
+                <select id="inputCarGroup">
+                  <option value="標準版 (紅白盒)">標準版 (紅白盒)</option>
+                  <option value="長盒版 (Long Type)">長盒版 (Long Type)</option>
+                  <option value="初回特別仕様">初回特別仕様</option>
+                  <option value="Tomica Premium">Tomica Premium</option>
+                  <option value="Dream Tomica 聯乘系列">Dream Tomica 聯乘系列</option>
+                  <option value="Disney / Pixar Motors">Disney / Pixar Motors</option>
+                  <option value="限定 / 特注 / 紀念版">限定 / 特注 / 紀念版</option>
+                  <option value="香港限定系列">香港限定系列</option>
+                  <option value="麥當勞開心樂園餐聯乘">麥當勞開心樂園餐聯乘</option>
+                  <option value="套裝 / 場景 / 其他">套裝 / 場景 / 其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inputCarSeries">細分系列</label>
+                <input id="inputCarSeries" type="text" list="seriesDatalist" placeholder="例如：標準版、Tomica Premium、AEON限定" />
+                <datalist id="seriesDatalist"></datalist>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputCarNotes">備註（入手價、地點、盒況等，選填）</label>
+              <input id="inputCarNotes" type="text" placeholder="例如：灣仔太原街 $35、全新未拆" />
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" data-close-modal="modalAddCar">取消</button>
+              <button id="btnSubmitNewCar" type="submit" class="btn btn-primary">
+                <span>確認加入收藏庫</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DUPLICATE CHECKER & AUDIT DASHBOARD -->
+  <div id="modalDupAudit" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dupModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="dupModalTitle">防重複檢查中心</h2>
+          <p class="modal-subtitle">即時快速查重（買車前必用）＋ 自動掃描現有收藏庫嘅重複紀錄</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modalDupAudit" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="quick-check-box">
+          <label for="quickDupInput" class="quick-check-label">🛒 買車前快速查重：輸入編號或車名即刻知有冇重複</label>
+          <div class="quick-check-row">
+            <input id="quickDupInput" type="search" placeholder="輸入例如：No.44、Supra、Civic Type R、Baymax、紅的..." />
+            <button id="btnQuickDupScan" type="button" class="btn btn-primary btn-sm">改用影相查重</button>
+          </div>
+          <div id="quickDupResult" class="quick-dup-result hidden"></div>
+        </div>
+
+        <div class="audit-tabs">
+          <button id="tabExactDups" type="button" class="audit-tab active" data-audit-tab="exact">
+            完全重複 <span id="exactDupCount" class="badge-pill badge-danger">0</span>
+          </button>
+          <button id="tabSimilarDups" type="button" class="audit-tab" data-audit-tab="similar">
+            同款異色 / 跨系列 / 疑似重複 <span id="similarDupCount" class="badge-pill badge-warn">0</span>
+          </button>
+        </div>
+
+        <div id="auditListContainer" class="audit-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CAR DETAIL & EDIT -->
+  <div id="modalCarDetail" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailModalTitle">車仔詳情與編輯</h2>
+          <p id="detailSubtitle" class="modal-subtitle"></p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modalCarDetail" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-photo-section">
+          <div id="detailPhotoFrame" class="detail-photo-frame"></div>
+          <div class="detail-photo-actions">
+            <input id="detailPhotoInput" type="file" accept="image/*" class="hidden" />
+            <button id="btnDetailUploadPhoto" type="button" class="btn btn-outline btn-sm">上傳 / 更換車盒相片</button>
+            <button id="btnDetailRemovePhoto" type="button" class="btn btn-ghost btn-sm hidden">移除相片</button>
+          </div>
+        </div>
+
+        <div id="detailDupNotice" class="dup-inline-notice hidden"></div>
+
+        <form id="editCarForm" class="car-form">
+          <input id="editCarId" type="hidden" />
+          <div class="form-group">
+            <label for="editCarName">車仔名稱</label>
+            <input id="editCarName" type="text" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editCarNumber">編號</label>
+              <input id="editCarNumber" type="text" />
+            </div>
+            <div class="form-group">
+              <label for="editCarYear">發行年份</label>
+              <input id="editCarYear" type="number" min="1970" max="2035" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editCarGroup">系列大類</label>
+              <select id="editCarGroup">
+                <option value="標準版 (紅白盒)">標準版 (紅白盒)</option>
+                <option value="長盒版 (Long Type)">長盒版 (Long Type)</option>
+                <option value="初回特別仕様">初回特別仕様</option>
+                <option value="Tomica Premium">Tomica Premium</option>
+                <option value="Dream Tomica 聯乘系列">Dream Tomica 聯乘系列</option>
+                <option value="Disney / Pixar Motors">Disney / Pixar Motors</option>
+                <option value="限定 / 特注 / 紀念版">限定 / 特注 / 紀念版</option>
+                <option value="香港限定系列">香港限定系列</option>
+                <option value="麥當勞開心樂園餐聯乘">麥當勞開心樂園餐聯乘</option>
+                <option value="套裝 / 場景 / 其他">套裝 / 場景 / 其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editCarSeries">細分系列</label>
+              <input id="editCarSeries" type="text" list="seriesDatalist" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editCarNotes">備註</label>
+            <input id="editCarNotes" type="text" placeholder="入手價、地點、盒況或重複說明..." />
+          </div>
+
+          <div class="form-actions form-actions-between">
+            <button id="btnDeleteCar" type="button" class="btn btn-danger-outline">刪除此車仔</button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline" data-close-modal="modalCarDetail">取消</button>
+              <button type="submit" class="btn btn-primary">儲存修改</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SETTINGS, AI VISION API & IMPORT/EXPORT -->
+  <div id="modalSettings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">AI 車盒識別設定與資料庫管理</h2>
+          <p class="modal-subtitle">設定視覺識別引擎、匯入新 CSV 或匯出完整本機備份</p>
+        </div>
+        <button class="modal-close" type="button" data-close-modal="modalSettings" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-body settings-body">
+        <div class="settings-card">
+          <h3>☁️ Supabase 雲端資料庫與 Storage 相片設定</h3>
+          <p id="supabaseStatusDesc" class="settings-desc">
+            系統會自動讀取專案根目錄 <code>.env</code> 內嘅 <code>SUPABASE_URL</code> 同 <code>SUPABASE_ANON_KEY</code>。填入後重新整理網頁即可自動切換至 Supabase 雲端資料庫及 Storage (<code>tomica-photos</code>) 儲存車盒相片。
+          </p>
+          <div class="form-group">
+            <label for="settingSbUrl">SUPABASE_URL（可留空，優先自動讀取 .env）</label>
+            <input id="settingSbUrl" type="url" placeholder="https://your-project-id.supabase.co" autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-top:8px;">
+            <label for="settingSbKey">SUPABASE_ANON_KEY</label>
+            <input id="settingSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-top:8px;margin-bottom:10px;">
+            <label for="settingSbBucket">Storage Bucket 名稱</label>
+            <input id="settingSbBucket" type="text" value="tomica-photos" placeholder="tomica-photos" />
+          </div>
+          <div class="btn-group">
+            <button id="btnSaveSupabase" type="button" class="btn btn-primary btn-sm">儲存並連線 Supabase</button>
+            <button id="btnReloadSupabase" type="button" class="btn btn-outline btn-sm">重新讀取 .env</button>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>🤖 AI 視覺車盒識別（選填，極高準確率）</h3>
+          <p class="settings-desc">
+            預設免 API Key 即可使用內置本地 OCR + TOMICA 車盒顏色分析。如果想連日文細字、初回特別仕様貼紙、特別版盒面都一眼認出，可以填入 Gemini 或 OpenAI API Key（只會儲存在你自己瀏覽器本機，唔會連去外部資料庫）。
+          </p>
+          <div class="form-group">
+            <label for="settingProvider">視覺識別模式</label>
+            <select id="settingProvider">
+              <option value="local">內置免 API 本地 OCR + TOMICA 車盒分析</option>
+              <option value="gemini">Google Gemini Vision（推薦 · 支援日/英/中文車盒）</option>
+              <option value="openai">OpenAI Vision (GPT-4o mini)</option>
+            </select>
+          </div>
+          <div id="apiKeyGroup" class="form-group hidden">
+            <label for="settingApiKey">API Key</label>
+            <input id="settingApiKey" type="password" placeholder="貼上你嘅 API Key..." autocomplete="off" />
+            <small id="apiKeyHelp" class="form-help"></small>
+          </div>
+          <button id="btnSaveSettings" type="button" class="btn btn-primary btn-sm">儲存識別設定</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>📦 本機資料庫匯入 / 匯出</h3>
+          <div class="settings-btn-grid">
+            <button id="btnExportCsv" type="button" class="btn btn-outline btn-sm">匯出 CSV 總表</button>
+            <button id="btnImportCsv" type="button" class="btn btn-outline btn-sm">匯入 CSV 檔案</button>
+            <button id="btnExportJson" type="button" class="btn btn-outline btn-sm">匯出本機 JSON（含相片）</button>
+            <button id="btnImportJson" type="button" class="btn btn-outline btn-sm">還原 JSON 備份</button>
+          </div>
+          <input id="importCsvInput" type="file" accept=".csv,text/csv" class="hidden" />
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          <hr class="divider" />
+          <div class="danger-zone">
+            <div>
+              <strong>重設至原始 267 架總表</strong>
+              <p class="settings-desc-sm">恢復由原始 CSV 轉換嘅 267 架車仔資料（會清除目前本機修改與相片）。</p>
+            </div>
+            <button id="btnResetOriginal" type="button" class="btn btn-danger-outline btn-sm">重設資料庫</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

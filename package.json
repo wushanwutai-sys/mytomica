@@ -1,0 +1,9 @@
+{
+  "name": "tomica-vault",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TOMICA 收藏庫網頁 App（Supabase + Storage + 車盒識別 + 防重複檢查）",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
